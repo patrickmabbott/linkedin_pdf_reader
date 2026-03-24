@@ -1,0 +1,48 @@
+{
+  "email": "patrickmabbott@gmail.com",
+  "linkedinUrl": "www.linkedin.com/in/patrick-",
+  "TopSkills": [
+    "Agile Development",
+    "Spring Boot"
+  ],
+  "Languages": [],
+  "Certifications": [
+    "Apache Hadoop",
+    "Honors-Awards",
+    "Joint Civilian Service Achievement",
+    "Award",
+    "Missile Defense Agency Outstanding",
+    "Systems Engineering award"
+  ],
+  "Profile": {
+    "name": "Patrick Abbott",
+    "title": "Senior Software Engineer",
+    "location": {
+      "city": "San Diego",
+      "state": "California",
+      "country": "United States"
+    }
+  },
+  "Summary": "Senior Software Engineer with a focus on data-centric systems and data visualization.",
+  "Experience": [],
+  "Education": [
+    {
+      "SchoolName": "University of Central Florida",
+      "Degree": {
+        "level": "Bachelors",
+        "fieldOfStudy": "Aerospace Engineering",
+        "start": "2003",
+        "end": "2008"
+      }
+    },
+    {
+      "SchoolName": "University of Central Florida",
+      "Degree": {
+        "level": "Masters",
+        "fieldOfStudy": "Mechanical Engineering",
+        "start": "2008",
+        "end": "2010"
+      }
+    }
+  ]
+}
