@@ -10,7 +10,7 @@ const pageMarking2Pattern = /^\-\- \d+ of \d+ \-\-$/;
 		- Exmaple: September 2022 - 2023 (1 year)
 		- Example: January 2021 - September 2022 (1 year 9 months)
  */
-const datePattern = /([A-Z][a-z]+ \d{4}|\d{4})\-([A-Z][a-z]+ \d{4}|\d{4}|\d{4}|Present)/;
+const datePattern = /([A-Z][a-z]+ \d{4}|\d{4})\s?-\s?([A-Z][a-z]+ \d{4}|\d{4}|\d{4}|Present)/;
 
 const locationPattern = /^([a-zA-Z ]+)\,([a-zA-Z ]+)\,([a-zA-Z ]+)$/;
 
@@ -53,13 +53,10 @@ const processTextBlock = (lines, startLine, endLine, lineSeparatorReplacement = 
 }
 
 const processDegree = (rawText) => {
-    console.log("🚀 ~ processDegree ~ rawText:", rawText)
     const topLevelParts = rawText.split("·").map(entry => entry.trim());
     const degreePart = topLevelParts[0];
     const timePart = topLevelParts[1].replace("(", "").replace(")", "").trim();
-    console.log("🚀 ~ processDegree ~ timePart:", timePart)
     const degreeParts = degreePart.split(",").map(entry => entry.trim());
-    console.log(`🚀 ~ processDegree ~ timePart.split("-"):`, timePart.split("-"))
     return {
         level: degreeParts[0],
         fieldOfStudy: degreeParts[1],
@@ -127,7 +124,7 @@ const processDateString = (rawText) => {
 }
 
 
-// Will read a pdf extract from linkedin and convert the text to pdf.
+// Will read a pdf extract from linkedin and convert the text to json.
 // This does depend upon a very specific order that linkedin exports put out,
 // rather than parsing section by section.
 export default async function extractFromPdf(pdfPath) {
@@ -202,7 +199,7 @@ export default async function extractFromPdf(pdfPath) {
     }
 
     // The "Profile" section contains the resume owner's name, title, and location.
-    // This section is a bit complex because it lacks an easy to header to identify it.
+    // This section is a bit complex because it lacks an easy header to identify it.
     // and location-based search is hard to find in javascript pdf-reader libraries.
     // So, going by the heuristic that the first date entry in the document is the third entry of the "Profile section"
     
@@ -211,7 +208,6 @@ export default async function extractFromPdf(pdfPath) {
         sectionArr[
             sectionMap.get("Summary").index - 1
         ];
-    console.log("🚀 ~ extractFromPdf ~ previousSection:", previousSection)
     
     let profileSectionStart = getSectionStartByPattern(locationPattern, lines, previousSection.lineNum);
     if(profileSectionStart === undefined) {
@@ -219,7 +215,7 @@ export default async function extractFromPdf(pdfPath) {
         return;
     }
 
-    //The action profile section starts 2 entries before the "date" entry.
+    //The profile section starts 2 entries before the "date" entry.
     profileSectionStart -= 2;
 
     const profileSectionEntry = {
@@ -244,6 +240,13 @@ export default async function extractFromPdf(pdfPath) {
     // First off, the contacts section.
     let currentSection = sectionMap.get("Contact");
     let lineNum = currentSection.lineNum;
+
+    // The first line is an optional phone number (Many people don't include this to avoid spam and cold calls.)
+
+    if(lines[lineNum].match(/^\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}$/)) {
+        extract.phone = lines[++lineNum];
+    }
+
     // The next line should be an email.
     extract.email = lines[++lineNum];
     // Then a linkedin url.
@@ -297,8 +300,8 @@ export default async function extractFromPdf(pdfPath) {
     sectionStarts.forEach( (lineNum, idx) => {
         const nextEntryStart = idx < sectionStarts.length ? sectionStarts[idx + 1] : educationSectionStart;
         const experienceEntry = {
-            Title: lines[lineNum], // Title
-            Company: lines[lineNum + 1], // Company
+            Company: lines[lineNum], // Company
+            Title: lines[lineNum + 1], // Title
             Dates: processDateString(lines[lineNum + 2]), // Dates
             Location: processLocation(lines[lineNum + 3]), // Location
             Summary: processTextBlock(lines, lineNum + 4, nextEntryStart - 1) // Summary
